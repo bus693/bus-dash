@@ -1,0 +1,33 @@
+[manifest]
+version = "1.0.0"
+priority = 0
+
+[[patches]]
+[patches.module]
+source = "lovely/ui_row.lua"
+before = "functions/UI_definitions.lua"
+name = "bus693busdash"
+
+# Insert module dependency at the top
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = "G.UIDEF = {}"
+position = "before"
+payload = '''
+local __bus693busdash = require('bus693busdash')
+'''
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = "create_UIBox_round_scores_row('new_collection', G.C.WHITE),"
+position = "at"
+payload = '''
+__bus693busdash.create_score_row("Current Streak", G.PROFILES[G.SETTINGS.profile].high_scores["current_streak"].amt, G.C.ORANGE, false),
+'''
+match_indent = true
+times = 1 # The first match is the winscreen; leave gameover screen unchanged
+
